@@ -5,7 +5,11 @@ inputs:
   highs_version:
     description: "HiGHS version to use for MEX build"
     required: true
-    default: "1.15.1"
+    default: "1.16.1"
+  matlab_version:
+    description: "MATLAB release to build with, e.g. R2023b, or latest"
+    required: false
+    default: "latest"
 
 runs:
   using: "composite"
@@ -41,10 +45,9 @@ runs:
         echo "LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6" >> $GITHUB_ENV
 
     - name: Set up MATLAB
-      uses: matlab-actions/setup-matlab@v2
-
-    - name: Configure MATLAB
-      uses: MATPOWER/action-configure-matlab@v3-test
+      uses: matlab-actions/setup-matlab@v3
+      with:
+        release: ${{ inputs.matlab_version }}
 
     - name: Download & extract HiGHS ${{ inputs.highs_version }}
       shell: bash
@@ -65,7 +68,8 @@ runs:
         if [[ "$HIGHS_ARCHIVE_NAME" == *.tar.gz ]]; then
           tar -xzf "$archive" -C "$dest"
         else
-          unzip -o "$archive" -d "$dest"
+          # Windows runners may lack unzip; the bsdtar shipped with Windows reads zip files
+          "${SYSTEMROOT}/System32/tar.exe" -xf "$archive" -C "$dest"
         fi
 
         echo "Parent dir listing:"
@@ -82,9 +86,9 @@ runs:
         ls -al *.mex* || true
 
     - name: Build MEX
-      shell: bash
-      run: |
-        $ML_CMD "ver; cd '${{ github.workspace }}'; make_highsmex('${{ inputs.highs_version }}')"
+      uses: matlab-actions/run-command@v3
+      with:
+        command: ver; make_highsmex('${{ inputs.highs_version }}')
 
     - name: List MEX files (after)
       shell: bash
@@ -92,15 +96,16 @@ runs:
         ls -al *.mex* || true
 
     - name: Check MEX functionality
-      shell: bash
-      run: |
-        $ML_CMD "fprintf('HiGHS Version: %s\nHiGHSMEX Version: %s\n', callhighs(string('ver')), verHiGHSMEX)"
-        $ML_CMD "nFail = test_callhighs(); assert(nFail == 0, '%d check(s) failed', nFail)"
+      uses: matlab-actions/run-command@v3
+      with:
+        command: |
+          fprintf('HiGHS Version: %s\nHiGHSMEX Version: %s\n', callhighs(string('ver')), verHiGHSMEX);
+          nFail = test_callhighs(); assert(nFail == 0, '%d check(s) failed', nFail);
 
     - name: Check IIS MEX functionality
-      shell: bash
-      run: |
-        $ML_CMD "nFail = test_callhighs_iis(); assert(nFail == 0, '%d check(s) failed', nFail)"
+      uses: matlab-actions/run-command@v3
+      with:
+        command: nFail = test_callhighs_iis(); assert(nFail == 0, '%d check(s) failed', nFail)
 
     - uses: actions/upload-artifact@v4
       if: runner.os == 'Linux'

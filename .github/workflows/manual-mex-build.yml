@@ -1,6 +1,12 @@
 name: Build HiGHSMEX
 
 on:
+  push:
+    paths:
+      - "**.m"
+      - "**.cpp"
+      - "**.hpp"
+      - ".github/**"
   workflow_dispatch:
     inputs:
       highs_version:
@@ -20,36 +26,44 @@ on:
         type: boolean
         default: true
 
+# Inputs are empty on push, so fall back to the default versions (keep in sync with above).
+env:
+  HIGHS_VERSION: ${{ inputs.highs_version || '1.16.1' }}
+  MATLAB_VERSION: ${{ inputs.matlab_version || 'latest' }}
+
 jobs:
   build_linux:
-    if: ${{ inputs.build_linux }}
-    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_linux }}
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Build Linux MEX file with HiGHS ${{ inputs.highs_version }}
+      - name: Build Linux MEX file with HiGHS ${{ env.HIGHS_VERSION }}
         uses: ./.github/actions/build-highsmex
         with:
-          highs_version: ${{ inputs.highs_version }}
+          highs_version: ${{ env.HIGHS_VERSION }}
+          matlab_version: ${{ env.MATLAB_VERSION }}
 
   build_macos:
-    if: ${{ inputs.build_macos }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_macos }}
     runs-on: macos-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Build macOS MEX file with HiGHS ${{ inputs.highs_version }}
+      - name: Build macOS MEX file with HiGHS ${{ env.HIGHS_VERSION }}
         uses: ./.github/actions/build-highsmex
         with:
-          highs_version: ${{ inputs.highs_version }}
+          highs_version: ${{ env.HIGHS_VERSION }}
+          matlab_version: ${{ env.MATLAB_VERSION }}
 
   build_windows:
-    if: ${{ inputs.build_windows }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_windows }}
     runs-on: windows-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Build Windows MEX file with HiGHS ${{ inputs.highs_version }}
+      - name: Build Windows MEX file with HiGHS ${{ env.HIGHS_VERSION }}
         uses: ./.github/actions/build-highsmex
         with:
-          highs_version: ${{ inputs.highs_version }}
+          highs_version: ${{ env.HIGHS_VERSION }}
+          matlab_version: ${{ env.MATLAB_VERSION }}
