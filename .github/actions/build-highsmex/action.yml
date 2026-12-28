@@ -107,37 +107,37 @@ runs:
       with:
         command: nFail = test_callhighs_iis(); assert(nFail == 0, '%d check(s) failed', nFail)
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       if: runner.os == 'Linux'
       with:
         name: highsmex.mexa64
         path: highsmex.mexa64
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       if: runner.os == 'macOS'
       with:
         name: highsmex.mexmaca64
         path: highsmex.mexmaca64
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       if: runner.os == 'Windows'
       with:
         name: highsmex.mexw64
         path: highsmex.mexw64
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       if: runner.os == 'Linux'
       with:
         name: highsmex_iis.mexa64
         path: highsmex_iis.mexa64
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       if: runner.os == 'macOS'
       with:
         name: highsmex_iis.mexmaca64
         path: highsmex_iis.mexmaca64
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       if: runner.os == 'Windows'
       with:
         name: highsmex_iis.mexw64

@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Build Linux MEX file with HiGHS ${{ env.HIGHS_VERSION }}
         uses: ./.github/actions/build-highsmex
         with:
@@ -49,7 +49,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Build macOS MEX file with HiGHS ${{ env.HIGHS_VERSION }}
         uses: ./.github/actions/build-highsmex
         with:
@@ -61,7 +61,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Build Windows MEX file with HiGHS ${{ env.HIGHS_VERSION }}
         uses: ./.github/actions/build-highsmex
         with:
